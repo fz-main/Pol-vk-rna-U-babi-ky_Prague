@@ -1,1 +1,1573 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Polévkárna U babičky – Praha</title>
+<style>
+  @import url('[fonts.googleapis.com](https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap)');
+
+  :root {
+    --cream: #f5efe6;
+    --warm: #e8d5b7;
+    --brown: #6b3f1f;
+    --deep: #3a1f0a;
+    --gold: #c9973a;
+    --gold2: #e8b84b;
+    --text: #2a1a0a;
+    --light: #faf6f0;
+    --accent: #d4863a;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--deep);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ─── LOADER ─── */
+  #loader {
+    position: fixed; inset: 0; z-index: 9999;
+    background: var(--deep);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    transition: opacity .8s ease, visibility .8s ease;
+  }
+  #loader.hidden { opacity: 0; visibility: hidden; }
+
+  .loader-bowl {
+    width: 90px; height: 90px;
+    position: relative;
+    animation: bowlPop .9s cubic-bezier(.34,1.56,.64,1) forwards;
+    opacity: 0;
+  }
+  @keyframes bowlPop {
+    to { opacity: 1; transform: scale(1); }
+    from { transform: scale(.3); }
+  }
+  .loader-bowl svg { width: 100%; height: 100%; }
+
+  .steam-line {
+    position: absolute; bottom: 105%; left: 50%;
+    width: 3px; border-radius: 9px;
+    background: linear-gradient(to top, rgba(255,255,255,.6), transparent);
+    animation: steamRise 1.4s ease-in-out infinite;
+    transform-origin: bottom center;
+  }
+  .steam-line:nth-child(1){ left:28%; height:28px; animation-delay:0s; }
+  .steam-line:nth-child(2){ left:50%; height:38px; animation-delay:.3s; }
+  .steam-line:nth-child(3){ left:72%; height:24px; animation-delay:.6s; }
+  @keyframes steamRise {
+    0%  { transform: translateY(0) scaleX(1); opacity:.7; }
+    50% { transform: translateY(-14px) scaleX(1.4); opacity:.4; }
+    100%{ transform: translateY(-28px) scaleX(.8); opacity:0; }
+  }
+
+  .loader-text {
+    margin-top: 28px;
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.4rem, 4vw, 2rem);
+    color: var(--gold2);
+    letter-spacing: .12em;
+    animation: fadeSlideUp .9s .4s both;
+  }
+  .loader-sub {
+    margin-top: 8px;
+    font-size: .85rem; letter-spacing: .2em;
+    color: rgba(255,255,255,.45);
+    text-transform: uppercase;
+    animation: fadeSlideUp .9s .6s both;
+  }
+  .loader-bar {
+    margin-top: 32px;
+    width: 180px; height: 2px;
+    background: rgba(255,255,255,.1);
+    border-radius: 2px;
+    overflow: hidden;
+    animation: fadeSlideUp .9s .7s both;
+  }
+  .loader-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--gold2));
+    border-radius: 2px;
+    animation: barFill 1.8s .5s ease forwards;
+    width: 0%;
+  }
+  @keyframes barFill { to { width: 100%; } }
+  @keyframes fadeSlideUp {
+    from { opacity:0; transform: translateY(18px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 1000;
+    padding: 18px 5%;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: background .4s, backdrop-filter .4s, padding .4s;
+  }
+  nav.scrolled {
+    background: rgba(30,12,2,.85);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    padding: 12px 5%;
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem; color: var(--gold2);
+    text-decoration: none; letter-spacing: .06em;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .nav-logo span { font-size: 1.6rem; }
+  .nav-links {
+    display: flex; gap: 32px; list-style: none;
+  }
+  .nav-links a {
+    color: rgba(255,255,255,.8); text-decoration: none;
+    font-size: .88rem; letter-spacing: .08em;
+    text-transform: uppercase; font-weight: 500;
+    transition: color .3s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: -4px; left: 0;
+    width: 0; height: 1px; background: var(--gold2);
+    transition: width .3s;
+  }
+  .nav-links a:hover { color: var(--gold2); }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* Lang switcher */
+  .lang-switcher {
+    display: flex; gap: 8px;
+  }
+  .lang-btn {
+    background: none; border: 1px solid rgba(255,255,255,.25);
+    color: rgba(255,255,255,.7); padding: 4px 10px;
+    border-radius: 20px; cursor: pointer; font-size: .78rem;
+    letter-spacing: .06em; text-transform: uppercase;
+    transition: all .3s; font-family: 'Inter', sans-serif;
+  }
+  .lang-btn:hover, .lang-btn.active {
+    background: var(--gold); border-color: var(--gold);
+    color: #fff;
+  }
+
+  /* Burger */
+  .burger {
+    display: none; flex-direction: column; gap: 5px;
+    cursor: pointer; padding: 4px;
+  }
+  .burger span {
+    display: block; width: 26px; height: 2px;
+    background: rgba(255,255,255,.8); border-radius: 2px;
+    transition: all .3s;
+  }
+  .burger.open span:nth-child(1){ transform: translateY(7px) rotate(45deg); }
+  .burger.open span:nth-child(2){ opacity: 0; }
+  .burger.open span:nth-child(3){ transform: translateY(-7px) rotate(-45deg); }
+
+  /* Mobile nav */
+  .mobile-nav {
+    display: none; position: fixed; inset: 0; top: 0;
+    background: rgba(20,8,2,.97);
+    z-index: 999; flex-direction: column;
+    align-items: center; justify-content: center; gap: 32px;
+    opacity: 0; pointer-events: none;
+    transition: opacity .4s;
+  }
+  .mobile-nav.open { opacity: 1; pointer-events: all; }
+  .mobile-nav a {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem; color: var(--warm);
+    text-decoration: none; letter-spacing: .08em;
+    transition: color .3s;
+  }
+  .mobile-nav a:hover { color: var(--gold2); }
+
+  /* ─── HERO ─── */
+  #hero {
+    position: relative; min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+
+  /* Parallax BG canvas */
+  #heroBg {
+    position: absolute; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 60% 30%, rgba(180,90,20,.18) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 80% at 20% 80%, rgba(100,40,10,.25) 0%, transparent 70%),
+      linear-gradient(160deg, #1a0a02 0%, #2e1506 40%, #1a0a02 100%);
+  }
+
+  /* Floating particles */
+  .particles { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+  .particle {
+    position: absolute; border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,151,58,.5), transparent);
+    animation: floatParticle linear infinite;
+  }
+
+  @keyframes floatParticle {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
+    10%  { opacity: 1; }
+    90%  { opacity: .4; }
+    100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* Spoon decorations */
+  .deco-spoon {
+    position: absolute; font-size: clamp(2rem, 5vw, 4rem);
+    opacity: .06; pointer-events: none;
+    animation: spoonFloat 8s ease-in-out infinite;
+  }
+  .deco-spoon:nth-child(1){ top:15%; left:5%; animation-delay:0s; }
+  .deco-spoon:nth-child(2){ top:60%; right:8%; animation-delay:2s; font-size:3rem; }
+  .deco-spoon:nth-child(3){ bottom:20%; left:12%; animation-delay:4s; font-size:2.5rem; }
+  @keyframes spoonFloat {
+    0%,100%{ transform: translateY(0) rotate(-10deg); }
+    50%    { transform: translateY(-20px) rotate(10deg); }
+  }
+
+  .hero-content {
+    position: relative; z-index: 2;
+    text-align: center; padding: 0 20px;
+    max-width: 900px;
+  }
+
+  .hero-badge {
+    display: inline-block;
+    border: 1px solid rgba(201,151,58,.4);
+    color: var(--gold);
+    font-size: .78rem; letter-spacing: .25em;
+    text-transform: uppercase; padding: 6px 20px;
+    border-radius: 30px; margin-bottom: 28px;
+    animation: fadeSlideUp 1s .2s both;
+    backdrop-filter: blur(6px);
+    background: rgba(201,151,58,.06);
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 9vw, 7rem);
+    line-height: 1.05;
+    color: #fff;
+    animation: fadeSlideUp 1s .4s both;
+    margin-bottom: 12px;
+  }
+  .hero-title em {
+    font-style: italic;
+    background: linear-gradient(135deg, var(--gold), var(--gold2) 50%, var(--accent));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: clamp(1rem, 2.5vw, 1.3rem);
+    color: rgba(255,255,255,.65);
+    letter-spacing: .04em; line-height: 1.7;
+    margin-bottom: 48px;
+    animation: fadeSlideUp 1s .6s both;
+  }
+
+  .hero-cta {
+    display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+    animation: fadeSlideUp 1s .8s both;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    color: var(--deep); font-weight: 600;
+    padding: 16px 40px; border-radius: 50px;
+    text-decoration: none; font-size: 1rem;
+    letter-spacing: .06em; text-transform: uppercase;
+    transition: transform .3s, box-shadow .3s;
+    box-shadow: 0 8px 32px rgba(201,151,58,.35);
+  }
+  .btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 48px rgba(201,151,58,.5);
+  }
+  .btn-ghost {
+    border: 1.5px solid rgba(255,255,255,.3);
+    color: rgba(255,255,255,.85);
+    padding: 16px 40px; border-radius: 50px;
+    text-decoration: none; font-size: 1rem;
+    letter-spacing: .06em; text-transform: uppercase;
+    transition: all .3s; backdrop-filter: blur(8px);
+  }
+  .btn-ghost:hover {
+    border-color: var(--gold2); color: var(--gold2);
+    transform: translateY(-3px);
+  }
+
+  .hero-scroll {
+    position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+    z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    animation: fadeSlideUp 1s 1.2s both;
+  }
+  .hero-scroll span {
+    font-size: .7rem; letter-spacing: .2em;
+    text-transform: uppercase; color: rgba(255,255,255,.4);
+  }
+  .scroll-arrow {
+    width: 28px; height: 28px; border-right: 1.5px solid var(--gold);
+    border-bottom: 1.5px solid var(--gold);
+    transform: rotate(45deg);
+    animation: scrollBounce 2s ease-in-out infinite;
+  }
+  @keyframes scrollBounce {
+    0%,100%{ transform: rotate(45deg) translateY(0); opacity:.6; }
+    50%    { transform: rotate(45deg) translateY(8px); opacity:1; }
+  }
+
+  /* ─── SECTION BASE ─── */
+  section { padding: clamp(60px, 10vw, 120px) 5%; }
+
+  .section-tag {
+    display: inline-block;
+    font-size: .72rem; letter-spacing: .3em;
+    text-transform: uppercase; color: var(--gold);
+    margin-bottom: 14px;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    line-height: 1.2; margin-bottom: 20px;
+  }
+  .section-line {
+    width: 60px; height: 2px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+    margin-bottom: 40px;
+  }
+
+  /* ─── ABOUT / INTRO ─── */
+  #about { background: var(--light); }
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px; align-items: center;
+    max-width: 1200px; margin: 0 auto;
+  }
+  .about-visual {
+    position: relative;
+  }
+  .about-bowl-wrap {
+    width: 100%; aspect-ratio: 1;
+    max-width: 460px; margin: auto;
+    position: relative;
+  }
+  .bowl-bg-ring {
+    position: absolute; inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,151,58,.12) 0%, transparent 70%);
+    animation: ringPulse 3s ease-in-out infinite;
+  }
+  @keyframes ringPulse {
+    0%,100%{ transform: scale(1); opacity:.7; }
+    50%    { transform: scale(1.08); opacity:1; }
+  }
+  .bowl-emoji-big {
+    font-size: clamp(8rem, 18vw, 14rem);
+    display: block; text-align: center;
+    line-height: 1; position: relative; z-index: 1;
+    animation: bowlSteam 4s ease-in-out infinite;
+    filter: drop-shadow(0 20px 40px rgba(201,151,58,.3));
+  }
+  @keyframes bowlSteam {
+    0%,100%{ transform: translateY(0) scale(1); }
+    50%    { transform: translateY(-12px) scale(1.03); }
+  }
+  .about-stats {
+    display: flex; gap: 32px; margin-top: 40px;
+  }
+  .stat {
+    text-align: center;
+    background: #fff;
+    border-radius: 16px; padding: 20px 24px;
+    box-shadow: 0 4px 24px rgba(0,0,0,.06);
+    flex: 1;
+  }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem; color: var(--brown);
+    font-weight: 700;
+  }
+  .stat-label { font-size: .8rem; color: #888; margin-top: 4px; }
+
+  .about-text .section-title { color: var(--deep); }
+  .about-text p {
+    color: #555; line-height: 1.85; font-size: 1.02rem;
+    margin-bottom: 20px;
+  }
+  .about-feature {
+    display: flex; gap: 14px; align-items: flex-start;
+    margin-bottom: 18px;
+  }
+  .about-feature-icon {
+    font-size: 1.4rem; flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .about-feature-text strong { display: block; color: var(--deep); margin-bottom: 3px; }
+  .about-feature-text span { font-size: .9rem; color: #777; }
+
+  /* ─── ADVANTAGES ─── */
+  #advantages {
+    background: linear-gradient(160deg, #1a0a02 0%, #2e1506 50%, #1a0a02 100%);
+  }
+  .advantages-header { text-align: center; max-width: 700px; margin: 0 auto 60px; }
+  .advantages-header .section-title { color: #fff; }
+  .advantages-header p { color: rgba(255,255,255,.55); font-size: 1.05rem; line-height: 1.7; }
+  .advantages-header .section-line { margin: 0 auto 40px; }
+
+  .adv-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 28px; max-width: 1200px; margin: 0 auto;
+  }
+  .adv-card {
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(201,151,58,.15);
+    border-radius: 20px; padding: 36px 30px;
+    transition: transform .4s, background .4s, border-color .4s;
+    position: relative; overflow: hidden;
+  }
+  .adv-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(201,151,58,.08), transparent);
+    opacity: 0; transition: opacity .4s;
+    border-radius: 20px;
+  }
+  .adv-card:hover { transform: translateY(-8px); border-color: rgba(201,151,58,.4); }
+  .adv-card:hover::before { opacity: 1; }
+  .adv-icon {
+    font-size: 2.8rem; margin-bottom: 20px;
+    display: block;
+    filter: drop-shadow(0 4px 12px rgba(201,151,58,.3));
+  }
+  .adv-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem; color: var(--gold2);
+    margin-bottom: 12px;
+  }
+  .adv-text { color: rgba(255,255,255,.55); font-size: .95rem; line-height: 1.7; }
+
+  /* ─── MENU / ASSORTMENT ─── */
+  #menu { background: var(--cream); }
+  .menu-header { text-align: center; max-width: 700px; margin: 0 auto 60px; }
+  .menu-header .section-title { color: var(--deep); }
+  .menu-header .section-line { margin: 0 auto 0; }
+
+  .menu-tabs {
+    display: flex; gap: 12px; justify-content: center;
+    flex-wrap: wrap; margin-bottom: 50px;
+  }
+  .tab-btn {
+    padding: 10px 26px; border-radius: 30px;
+    border: 1.5px solid rgba(107,63,31,.3);
+    background: none; color: var(--brown);
+    cursor: pointer; font-size: .88rem;
+    letter-spacing: .08em; text-transform: uppercase;
+    font-family: 'Inter', sans-serif; font-weight: 500;
+    transition: all .3s;
+  }
+  .tab-btn:hover, .tab-btn.active {
+    background: var(--brown); color: #fff;
+    border-color: var(--brown);
+  }
+
+  .menu-panel { display: none; }
+  .menu-panel.active { display: block; }
+
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 28px; max-width: 1200px; margin: 0 auto;
+  }
+  .dish-card {
+    background: #fff; border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 4px 24px rgba(0,0,0,.07);
+    transition: transform .4s, box-shadow .4s;
+  }
+  .dish-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 16px 48px rgba(0,0,0,.12);
+  }
+  .dish-emoji-wrap {
+    height: 160px;
+    background: linear-gradient(135deg, var(--warm), var(--cream));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 5rem;
+    position: relative; overflow: hidden;
+  }
+  .dish-emoji-wrap::after {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 70%, rgba(201,151,58,.15), transparent);
+  }
+  .dish-info { padding: 22px 24px; }
+  .dish-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem; color: var(--deep); margin-bottom: 8px;
+  }
+  .dish-desc { font-size: .88rem; color: #888; line-height: 1.6; margin-bottom: 14px; }
+  .dish-footer { display: flex; align-items: center; justify-content: space-between; }
+  .dish-price {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem; color: var(--brown); font-weight: 700;
+  }
+  .dish-badge {
+    font-size: .72rem; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--gold);
+    border: 1px solid rgba(201,151,58,.4);
+    padding: 3px 10px; border-radius: 20px;
+  }
+
+  /* ─── GALLERY ─── */
+  #gallery {
+    background: var(--deep); padding: clamp(60px,10vw,120px) 5%;
+  }
+  .gallery-header { text-align: center; max-width: 600px; margin: 0 auto 60px; }
+  .gallery-header .section-title { color: #fff; }
+  .gallery-header .section-line { margin: 0 auto; }
+
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: auto;
+    gap: 16px; max-width: 1200px; margin: 0 auto;
+  }
+  .gallery-item {
+    border-radius: 16px; overflow: hidden;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(201,151,58,.1);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 5rem; aspect-ratio: 1;
+    transition: transform .4s, border-color .4s;
+    cursor: pointer;
+  }
+  .gallery-item:nth-child(1){ grid-column: span 2; grid-row: span 2; font-size: 9rem; aspect-ratio: auto; min-height: 300px; }
+  .gallery-item:hover { transform: scale(1.03); border-color: rgba(201,151,58,.4); }
+
+  /* ─── INFO / SERVICES ─── */
+  #services { background: var(--light); }
+  .services-header { text-align: center; max-width: 700px; margin: 0 auto 60px; }
+  .services-header .section-title { color: var(--deep); }
+  .services-header .section-line { margin: 0 auto; }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 24px; max-width: 1000px; margin: 0 auto;
+  }
+  .service-card {
+    text-align: center; padding: 36px 24px;
+    border-radius: 20px; background: #fff;
+    box-shadow: 0 4px 24px rgba(0,0,0,.06);
+    transition: transform .4s;
+  }
+  .service-card:hover { transform: translateY(-6px); }
+  .service-icon { font-size: 2.8rem; margin-bottom: 16px; display: block; }
+  .service-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem; color: var(--deep); margin-bottom: 10px;
+  }
+  .service-text { font-size: .9rem; color: #888; line-height: 1.65; }
+
+  /* Hours */
+  .hours-section {
+    max-width: 1200px; margin: 60px auto 0;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 40px;
+    align-items: start;
+  }
+  .hours-card {
+    background: var(--deep); border-radius: 24px;
+    padding: 40px; color: #fff;
+  }
+  .hours-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem; color: var(--gold2); margin-bottom: 28px;
+  }
+  .hours-row {
+    display: flex; justify-content: space-between;
+    padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,.08);
+    font-size: .95rem;
+  }
+  .hours-row:last-child { border-bottom: none; }
+  .hours-day { color: rgba(255,255,255,.6); }
+  .hours-time { color: var(--gold2); font-weight: 500; }
+  .hours-time.closed { color: rgba(255,255,255,.3); }
+
+  .contact-card {
+    background: #fff; border-radius: 24px;
+    padding: 40px;
+    box-shadow: 0 4px 24px rgba(0,0,0,.06);
+  }
+  .contact-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem; color: var(--deep); margin-bottom: 28px;
+  }
+  .contact-item {
+    display: flex; gap: 16px; align-items: flex-start;
+    margin-bottom: 24px;
+  }
+  .contact-item-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; flex-shrink: 0;
+  }
+  .contact-item-text strong { display: block; color: var(--deep); margin-bottom: 3px; font-size: .9rem; }
+  .contact-item-text span { color: #888; font-size: .95rem; }
+  .contact-item-text a { color: var(--brown); text-decoration: none; }
+  .contact-item-text a:hover { text-decoration: underline; }
+
+  /* ─── MAP ─── */
+  #map-section {
+    background: var(--deep);
+    padding: clamp(60px,10vw,120px) 5%;
+  }
+  .map-header { text-align: center; max-width: 600px; margin: 0 auto 50px; }
+  .map-header .section-title { color: #fff; }
+  .map-header .section-line { margin: 0 auto; }
+  .map-header p { color: rgba(255,255,255,.55); font-size: 1rem; margin-top: 16px; }
+
+  .map-container {
+    max-width: 1200px; margin: 0 auto;
+    border-radius: 24px; overflow: hidden;
+    border: 1px solid rgba(201,151,58,.2);
+    box-shadow: 0 24px 80px rgba(0,0,0,.4);
+    height: 480px;
+  }
+  .map-container iframe {
+    width: 100%; height: 100%; border: none; display: block;
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: #0e0502;
+    padding: 60px 5% 32px;
+    color: rgba(255,255,255,.5);
+  }
+  .footer-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: 2fr 1fr 1fr;
+    gap: 60px; margin-bottom: 48px;
+  }
+  .footer-brand h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem; color: var(--gold2);
+    margin-bottom: 16px;
+  }
+  .footer-brand p { font-size: .9rem; line-height: 1.75; max-width: 320px; }
+
+  .footer-col h4 {
+    color: rgba(255,255,255,.8); font-size: .85rem;
+    letter-spacing: .15em; text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { margin-bottom: 10px; }
+  .footer-col ul li a {
+    color: rgba(255,255,255,.45); text-decoration: none;
+    font-size: .9rem; transition: color .3s;
+  }
+  .footer-col ul li a:hover { color: var(--gold2); }
+
+  .footer-bottom {
+    max-width: 1200px; margin: 0 auto;
+    padding-top: 28px; border-top: 1px solid rgba(255,255,255,.07);
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 12px;
+    font-size: .8rem;
+  }
+  .footer-gold { color: var(--gold); }
+
+  /* ─── SCROLL REVEAL ─── */
+  .reveal {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity .8s ease, transform .8s ease;
+  }
+  .reveal.visible { opacity: 1; transform: none; }
+  .reveal-left  { opacity:0; transform: translateX(-40px); transition: opacity .8s, transform .8s; }
+  .reveal-right { opacity:0; transform: translateX(40px);  transition: opacity .8s, transform .8s; }
+  .reveal-left.visible, .reveal-right.visible { opacity:1; transform: none; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    .nav-links { display: none; }
+    .burger { display: flex; }
+    .mobile-nav { display: flex; }
+    .about-grid { grid-template-columns: 1fr; gap: 40px; }
+    .about-visual { order: -1; }
+    .gallery-grid { grid-template-columns: repeat(2,1fr); }
+    .gallery-item:nth-child(1){ font-size:6rem; }
+    .hours-section { grid-template-columns: 1fr; }
+    .footer-inner { grid-template-columns: 1fr; gap: 36px; }
+  }
+  @media (max-width: 580px) {
+    .gallery-grid { grid-template-columns: 1fr; }
+    .gallery-item:nth-child(1){ grid-column: span 1; grid-row: span 1; }
+    .about-stats { flex-direction: column; gap: 16px; }
+    .hero-cta { flex-direction: column; align-items: center; }
+    .lang-switcher { gap: 5px; }
+    .lang-btn { padding: 3px 7px; font-size: .7rem; }
+    .map-container { height: 320px; }
+  }
+
+  /* Curtain reveal on page open */
+  .curtain {
+    position: fixed; inset: 0; z-index: 9998;
+    background: var(--deep);
+    transform-origin: top;
+    animation: curtainUp 1s 2.6s cubic-bezier(.77,0,.18,1) forwards;
+  }
+  @keyframes curtainUp { to { transform: scaleY(0); } }
+</style>
+</head>
+<body>
+
+<!-- Curtain -->
+<div class="curtain"></div>
+
+<!-- ═══ LOADER ═══ -->
+<div id="loader">
+  <div class="loader-bowl">
+    <div class="steam-line"></div>
+    <div class="steam-line"></div>
+    <div class="steam-line"></div>
+    <svg viewBox="0 0 100 80" fill="none" xmlns="[w3.org](http://www.w3.org/2000/svg)">
+      <ellipse cx="50" cy="58" rx="46" ry="14" fill="rgba(201,151,58,.15)"/>
+      <path d="M10 38 Q12 60 50 62 Q88 60 90 38 Z" fill="#c9973a" opacity=".9"/>
+      <path d="M10 38 Q12 52 50 54 Q88 52 90 38" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="1"/>
+      <ellipse cx="50" cy="38" rx="40" ry="12" fill="#6b3f1f"/>
+      <ellipse cx="50" cy="37" rx="38" ry="10" fill="#3a1f0a"/>
+      <ellipse cx="50" cy="37" rx="30" ry="7" fill="#2e1506" opacity=".8"/>
+      <circle cx="38" cy="37" r="3" fill="#c9973a" opacity=".6"/>
+      <circle cx="52" cy="35" r="2" fill="#c9973a" opacity=".5"/>
+      <circle cx="62" cy="38" r="2.5" fill="#e8b84b" opacity=".5"/>
+      <rect x="5" y="35" width="90" height="5" rx="2.5" fill="#4a2a10"/>
+    </svg>
+  </div>
+  <div class="loader-text">U babičky</div>
+  <div class="loader-sub">Polévkárna · Praha</div>
+  <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+</div>
+
+<!-- ═══ NAV ═══ -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">
+    <span>🍲</span>
+    <span>U babičky</span>
+  </a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#about"      data-i18n="nav_about">O nás</a></li>
+    <li><a href="#advantages" data-i18n="nav_adv">Výhody</a></li>
+    <li><a href="#menu"       data-i18n="nav_menu">Menu</a></li>
+    <li><a href="#services"   data-i18n="nav_services">Služby</a></li>
+    <li><a href="#map-section" data-i18n="nav_map">Kde jsme</a></li>
+  </ul>
+  <div class="lang-switcher">
+    <button class="lang-btn active" onclick="setLang('cs')">CS</button>
+    <button class="lang-btn" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" onclick="setLang('de')">DE</button>
+    <button class="lang-btn" onclick="setLang('ru')">RU</button>
+  </div>
+  <div class="burger" id="burger" onclick="toggleMobile()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- Mobile nav -->
+<div class="mobile-nav" id="mobileNav">
+  <a href="#about"       onclick="closeMobile()" data-i18n="nav_about">O nás</a>
+  <a href="#advantages"  onclick="closeMobile()" data-i18n="nav_adv">Výhody</a>
+  <a href="#menu"        onclick="closeMobile()" data-i18n="nav_menu">Menu</a>
+  <a href="#services"    onclick="closeMobile()" data-i18n="nav_services">Služby</a>
+  <a href="#map-section" onclick="closeMobile()" data-i18n="nav_map">Kde jsme</a>
+</div>
+
+<!-- ═══ HERO ═══ -->
+<section id="hero">
+  <div id="heroBg"></div>
+  <div class="particles" id="particles"></div>
+  <span class="deco-spoon">🥄</span>
+  <span class="deco-spoon">🍵</span>
+  <span class="deco-spoon">🥣</span>
+
+  <div class="hero-content">
+    <div class="hero-badge" data-i18n="hero_badge">✦ Tradiční česká kuchyně · Praha ✦</div>
+    <h1 class="hero-title">
+      <em data-i18n="hero_title1">Polévkárna</em><br>
+      <span data-i18n="hero_title2">U babičky</span>
+    </h1>
+    <p class="hero-sub" data-i18n="hero_sub">
+      Domácí polévky uvařené s láskou · Receptury předávané po generacích
+    </p>
+    <div class="hero-cta">
+      <a href="#menu" class="btn-primary" data-i18n="hero_btn1">Prohlédnout menu</a>
+      <a href="#map-section" class="btn-ghost" data-i18n="hero_btn2">Najít nás</a>
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    <span data-i18n="scroll_hint">Scroll</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<!-- ═══ ABOUT ═══ -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-visual reveal-left">
+      <div class="about-bowl-wrap">
+        <div class="bowl-bg-ring"></div>
+        <span class="bowl-emoji-big">🍲</span>
+      </div>
+      <div class="about-stats">
+        <div class="stat">
+          <div class="stat-num">15+</div>
+          <div class="stat-label" data-i18n="stat1">Let tradice</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">30+</div>
+          <div class="stat-label" data-i18n="stat2">Druhů polévek</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">★4.8</div>
+          <div class="stat-label" data-i18n="stat3">Hodnocení Google</div>
+        </div>
+      </div>
+    </div>
+    <div class="about-text reveal-right">
+      <span class="section-tag" data-i18n="about_tag">Náš příběh</span>
+      <h2 class="section-title" data-i18n="about_title">Teplo domova<br>v každé lžíci</h2>
+      <div class="section-line"></div>
+      <p data-i18n="about_p1">
+        Jsme malá, útulná polévkárna v srdci Prahy. Vaříme tradiční české polévky
+        podle receptů babiček — svíčkovou, bramboračku, guláš, dršťkovku a mnoho dalšího.
+        Každý den čerstvě, bez kompromisů.
+      </p>
+      <p data-i18n="about_p2">
+        Naším cílem je, aby se každý host cítil jako doma — s teplou polévkou, přátelskou obsluhou
+        a pravou českou pohostinností.
+      </p>
+      <div class="about-feature">
+        <div class="about-feature-icon">🌿</div>
+        <div class="about-feature-text">
+          <strong data-i18n="feat1_title">Čerstvé suroviny</strong>
+          <span data-i18n="feat1_text">Denně nakupujeme od lokálních dodavatelů</span>
+        </div>
+      </div>
+      <div class="about-feature">
+        <div class="about-feature-icon">👩‍🍳</div>
+        <div class="about-feature-text">
+          <strong data-i18n="feat2_title">Domácí receptury</strong>
+          <span data-i18n="feat2_text">Vaříme podle tradičních českých receptů</span>
+        </div>
+      </div>
+      <div class="about-feature">
+        <div class="about-feature-icon">💛</div>
+        <div class="about-feature-text">
+          <strong data-i18n="feat3_title">S láskou</strong>
+          <span data-i18n="feat3_text">Každá polévka je uvařena se srdcem a péčí</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ ADVANTAGES ═══ -->
+<section id="advantages">
+  <div class="advantages-header reveal">
+    <span class="section-tag" data-i18n="adv_tag">Proč U babičky?</span>
+    <h2 class="section-title" data-i18n="adv_title">Naše výhody</h2>
+    <div class="section-line"></div>
+    <p data-i18n="adv_sub">Vyberte si nás pro skvělý zážitek, autentickou chuť a výjimečnou atmosféru</p>
+  </div>
+  <div class="adv-grid">
+    <div class="adv-card reveal" style="transition-delay:.1s">
+      <span class="adv-icon">🍜</span>
+      <div class="adv-title" data-i18n="adv1_t">Denně čerstvé polévky</div>
+      <div class="adv-text" data-i18n="adv1_d">Každý den vaříme nové polévky od základu — žádné konzervy, žádné polotovary. Jen čerstvé suroviny a tradiční postup.</div>
+    </div>
+    <div class="adv-card reveal" style="transition-delay:.2s">
+      <span class="adv-icon">🏡</span>
+      <div class="adv-title" data-i18n="adv2_t">Útulná atmosféra</div>
+      <div class="adv-text" data-i18n="adv2_d">Navrhli jsme interiér s pocitem domova — teplé světlo, dřevěné stoly a vůně čerstvě uvařené polévky, která vás přivítá u dveří.</div>
+    </div>
+    <div class="adv-card reveal" style="transition-delay:.3s">
+      <span class="adv-icon">💰</span>
+      <div class="adv-title" data-i18n="adv3_t">Přijatelné ceny</div>
+      <div class="adv-text" data-i18n="adv3_d">Věříme, že dobré jídlo by mělo být dostupné pro každého. Nabízíme vynikající polévky za férové ceny bez kompromisů na kvalitě.</div>
+    </div>
+    <div class="adv-card reveal" style="transition-delay:.4s">
+      <span class="adv-icon">🌍</span>
+      <div class="adv-title" data-i18n="adv4_t">Centrum Prahy</div>
+      <div class="adv-text" data-i18n="adv4_d">Jsme snadno dostupní z celé Prahy — ideální místo na oběd v centru, zastávka po procházce nebo útočiště v chladném počasí.</div>
+    </div>
+    <div class="adv-card reveal" style="transition-delay:.5s">
+      <span class="adv-icon">🥦</span>
+      <div class="adv-title" data-i18n="adv5_t">Vegetariánské možnosti</div>
+      <div class="adv-text" data-i18n="adv5_d">V našem menu najdete vždy vegetariánské i veganské polévky. Dbáme na to, aby si každý host vybral podle svých preferencí.</div>
+    </div>
+    <div class="adv-card reveal" style="transition-delay:.6s">
+      <span class="adv-icon">🚀</span>
+      <div class="adv-title" data-i18n="adv6_t">Rychlá obsluha</div>
+      <div class="adv-text" data-i18n="adv6_d">Chápeme, že váš čas je cenný. Naše obsluha zajistí, že dostanete horkou polévku na stůl co nejrychleji — ideální na rychlý oběd.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ MENU ═══ -->
+<section id="menu">
+  <div class="menu-header reveal">
+    <span class="section-tag" data-i18n="menu_tag">Naše nabídka</span>
+    <h2 class="section-title" data-i18n="menu_title">Menu & Jídelníček</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="menu-tabs">
+    <button class="tab-btn active" onclick="switchTab('soups')" data-i18n="tab_soups">Polévky</button>
+    <button class="tab-btn" onclick="switchTab('mains')" data-i18n="tab_mains">Hlavní chody</button>
+    <button class="tab-btn" onclick="switchTab('drinks')" data-i18n="tab_drinks">Nápoje</button>
+    <button class="tab-btn" onclick="switchTab('specials')" data-i18n="tab_specials">Denní menu</button>
+  </div>
+
+  <!-- Soups -->
+  <div class="menu-panel active" id="panel-soups">
+    <div class="menu-grid">
+      <div class="dish-card reveal">
+        <div class="dish-emoji-wrap">🥣</div>
+        <div class="dish-info">
+          <div class="dish-name" data-i18n="dish1_n">Svíčková polévka</div>
+          <div class="dish-desc" data-i18n="dish1_d">Tradiční hovězí vývar se zeleninou, kořenovou zeleninou a kousky masa</div>
+          <div class="dish-footer">
+            <span class="dish-price">65 Kč</span>
+            <span class="dish-badge" data-i18n="badge_classic">Klasika</span>
+          </div>
+        </div>
+      </div>
+      <div class="dish-card reveal" style="transition-delay:.1s">
+        <div class="dish-emoji-wrap">🍲</div>
+        <div class="dish-info">
+          <div class="dish-name" data-i18n="dish2_n">Bramboračka</div>
+          <div class="dish-desc" data-i18n="dish2_d">Hustá bramborová polévka s lesními houbami, majoránkou a česnekem</div>
+          <div class="dish-footer">
+            <span class="dish-price">59 Kč</span>
+            <span class="dish-badge" data-i18n="badge_veg">Vegetarián</span>
+          </div>
+        </div>
+      </div>
+      <div class="dish-card reveal" style="transition-delay:.2s">
+        <div class="dish-emoji-wrap">🥘</div>
+        <div class="dish-info">
+          <div class="dish-name" data-i18n="dish3_n">Gulášová polévka</div>
+          <div class="dish-desc" data-i18n="dish3_d">Pikantní gulášová polévka s hovězím masem, paprikou a brambory</div>
+          <div class="dish-footer">
+            <span class="dish-price">75 Kč</span>
+            <span class="dish-badge" data-i18n="badge_hot">Oblíbená</span>
+          </div>
+        </div>
+      </div>
+      <div class="dish-card reveal" style="transition-delay:.3s">
+        <div class="dish-emoji-wrap">🫕</div>
+        <div class="dish-info">
+          <div class="dish-name" data-i18n="dish4_n">Dršťková</div>
+          <div class="dish-desc" data-i18n="dish4_d">Tradiční česká polévka z hovězích drštěk s kořením a červenou paprikou</div>
+          <div class="dish-footer">
+            <span class="dish-price">69 Kč</span>
+            <span class="dish-badge" data-i18n="badge_trad">Tradiční</span>
+          </div>
+        </div>
+      </div>
+      <div class="dish-card reveal" style="transition-delay:.4s">
+        <div class="dish-emoji-wrap">🌿</div>
+        <div class="dish-info">
+          <div class="dish-name" data-i18n="dish5_n">Čočková polévka</div>
+          <div class="dish-desc" data-i18n="dish5_d">Jemná červená čočka s kořínkovou zeleninou, kmínem a kapkou citronu</div>
+          <div class="dish-footer">
+            <span class="dish-price">55 Kč</span>
+            <span class="dish-badge" data-i18n="badge_veg">Vegetarián</span>
+          </div>
+        </div>
+      </div>
+      <div class="dish-card reveal" style="transition-delay:.5s">
+        <div class="dish-emoji-wrap">🍅</div>
+        <div class="dish-info">
+          <div class="dish-name" data-i18n="dish6_n">Rajčatová se smetanou</div>
+          <div class="dish-desc" data-i18n="dish6_d">Krémová rajčatová polévka se smetanou, bazalkou a žitným chlebem</div>
+          <div class="dish-footer">
+            <span class="dish-price">59 Kč</span>
+            <span class="dish-badge" data-i18n="badge_pop">Populární</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mains -->
+  <div class="menu-panel" id="panel-mains">
+    <div class="menu-grid">
+      <div class="dish-card reveal">
+        <div class="dish-emoji-wrap">🥖</div>
+        <div class="dish-info">
+          <div class="dish-name" data-i18n="main1_n">Chléb s máslem</div>
+          <div class="dish-desc" data-i18n="main1_d">Čerstvý žitný chléb s domácím máslem a solí — ideální příloha k polévce</div>
+          <div class="dish-footer"><span class="dish-price">25 Kč</span></div>
+        </div>
+      </div>
+      <div class="dish-card reveal" style="transition-delay:.1s">
+        <div class="dish-emoji-wrap">🥗</div>
+        <div class="dish-info">
+          <div class="dish-name" data-i18n="main2_n">Výběr salátů</div>
+          <div class="dish-desc" data-i18n="main2_d">Denní čerstvý salát ze sezónní zeleniny s domácím dresinkem</div>
+          <div class="dish-footer"><span class="dish-price">79 Kč</span></div>
+        </div>
+      </div>
+      <div class="dish-card reveal" style="transition-delay:.2s">
+        <div class="dish-emoji-wrap">🫓</div>
+        <div class="dish-info">
+          <div class="dish-name" data-i18n="main3_n">Topinka s česnekem</div>
+          <div class="dish-desc" data-i18n="main3_d">Zapečená topinka potřená česnekem a bylinkovým máslem</div>
+          <div class="dish-footer"><span class="dish-price">35 Kč</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drinks -->
+  <div class="menu-panel" id="panel-drinks">
+    <div class="menu-grid">
+      <div class="dish-card reveal">
+        <div class="dish-emoji-wrap">☕</div>
+        <div class="dish-info">
+          <div class="dish-name" data-i18n="drink1_n">Horký čaj</div>
+          <div class="dish-desc" data-i18n="drink1_d">Výběr bylinkových a ovocných čajů — ideální doprovod teplé polévky</div>
+          <div class="dish-footer"><span class="dish-price">39 Kč</span></div>
+        </div>
+      </div>
+      <div class="dish-card reveal" style="transition-delay:.1s">
+        <div class="dish-emoji-wrap">🍺</div>
+        <div class="dish-info">
+          <div class="dish-name" data-i18n="drink2_n">Pivo</div>
+          <div class="dish-desc" data-i18n="drink2_d">České pivo čepované — světlé i tmavé</div>
+          <div class="dish-footer"><span class="dish-price">49 Kč</span></div>
+        </div>
+      </div>
+      <div class="dish-card reveal" style="transition-delay:.2s">
+        <div class="dish-emoji-wrap">💧</div>
+        <div class="dish-info">
+          <div class="dish-name" data-i18n="drink3_n">Minerální voda</div>
+          <div class="dish-desc" data-i18n="drink3_d">Šumivá nebo neperlivá — 0,5 l</div>
+          <div class="dish-footer"><span class="dish-price">29 Kč</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Specials -->
+  <div class="menu-panel" id="panel-specials">
+    <div class="menu-grid">
+      <div class="dish-card reveal">
+        <div class="dish-emoji-wrap">🌟</div>
+        <div class="dish-info">
+          <div class="dish-name" data-i18n="spec1_n">Denní menu</div>
+          <div class="dish-desc" data-i18n="spec1_d">Výběr ze 3 polévek + chléb + nápoj za skvělou cenu. Každý den jinak!</div>
+          <div class="dish-footer">
+            <span class="dish-price">119 Kč</span>
+            <span class="dish-badge" data-i18n="badge_daily">Denně</span>
+          </div>
+        </div>
+      </div>
+      <div class="dish-card reveal" style="transition-delay:.1s">
+        <div class="dish-emoji-wrap">🎁</div>
+        <div class="dish-info">
+          <div class="dish-name" data-i18n="spec2_n">Rodinný výběr</div>
+          <div class="dish-desc" data-i18n="spec2_d">4× polévka dle výběru + 4× chléb s máslem — ideální pro skupiny</div>
+          <div class="dish-footer">
+            <span class="dish-price">249 Kč</span>
+            <span class="dish-badge" data-i18n="badge_fam">Rodina</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ GALLERY ═══ -->
+<section id="gallery">
+  <div class="gallery-header reveal">
+    <span class="section-tag" data-i18n="gal_tag">Atmosféra</span>
+    <h2 class="section-title" style="color:#fff" data-i18n="gal_title">U nás v polévkárně</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="gallery-grid">
+    <div class="gallery-item reveal">🍲</div>
+    <div class="gallery-item reveal" style="transition-delay:.1s">🥣</div>
+    <div class="gallery-item reveal" style="transition-delay:.15s">🫕</div>
+    <div class="gallery-item reveal" style="transition-delay:.2s">🍜</div>
+    <div class="gallery-item reveal" style="transition-delay:.25s">🥘</div>
+    <div class="gallery-item reveal" style="transition-delay:.3s">🧅</div>
+    <div class="gallery-item reveal" style="transition-delay:.35s">🌿</div>
+  </div>
+</section>
+
+<!-- ═══ SERVICES ═══ -->
+<section id="services">
+  <div class="services-header reveal">
+    <span class="section-tag" data-i18n="serv_tag">Co nabízíme</span>
+    <h2 class="section-title" data-i18n="serv_title">Naše služby</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <span class="service-icon">🍽️</span>
+      <div class="service-title" data-i18n="sv1_t">Stravování na místě</div>
+      <div class="service-text" data-i18n="sv1_d">Posedět a vychutnat polévku v útulném prostředí naší restaurace</div>
+    </div>
+    <div class="service-card reveal" style="transition-delay:.1s">
+      <span class="service-icon">🛍️</span>
+      <div class="service-title" data-i18n="sv2_t">S sebou</div>
+      <div class="service-text" data-i18n="sv2_d">Polévky zabalíme do ekologických obalů — ideální na cestou nebo do kanceláře</div>
+    </div>
+    <div class="service-card reveal" style="transition-delay:.2s">
+      <span class="service-icon">🏢</span>
+      <div class="service-title" data-i18n="sv3_t">Firemní catering</div>
+      <div class="service-text" data-i18n="sv3_d">Přivezeme polévky přímo do vaší firmy — pro týmové obědy nebo akce</div>
+    </div>
+    <div class="service-card reveal" style="transition-delay:.3s">
+      <span class="service-icon">🎉</span>
+      <div class="service-title" data-i18n="sv4_t">Akce & Oslavy</div>
+      <div class="service-text" data-i18n="sv4_d">Rezervace soukromých akcí s naší nabídkou — narozeniny, setkání a více</div>
+    </div>
+    <div class="service-card reveal" style="transition-delay:.4s">
+      <span class="service-icon">🌱</span>
+      <div class="service-title" data-i18n="sv5_t">Vegán & Bez lepku</div>
+      <div class="service-text" data-i18n="sv5_d">Speciální menu pro každé dietní omezení — informujte se na místě</div>
+    </div>
+  </div>
+
+  <!-- Hours + Contact -->
+  <div class="hours-section">
+    <div class="hours-card reveal-left">
+      <h3 data-i18n="hours_title">⏰ Otevírací doba</h3>
+      <div class="hours-row"><span class="hours-day" data-i18n="mon_fri">Pondělí – Pátek</span><span class="hours-time">10:00 – 18:00</span></div>
+      <div class="hours-row"><span class="hours-day" data-i18n="sat">Sobota</span><span class="hours-time">11:00 – 16:00</span></div>
+      <div class="hours-row"><span class="hours-day" data-i18n="sun">Neděle</span><span class="hours-time closed" data-i18n="closed">Zavřeno</span></div>
+      <div class="hours-row"><span class="hours-day" data-i18n="lunch">Polední menu</span><span class="hours-time">11:00 – 14:00</span></div>
+    </div>
+    <div class="contact-card reveal-right">
+      <h3 data-i18n="contact_title">📍 Kontakt</h3>
+      <div class="contact-item">
+        <div class="contact-item-icon">📍</div>
+        <div class="contact-item-text">
+          <strong data-i18n="addr_label">Adresa</strong>
+          <span>Praha, Česká republika<br><small style="color:#aaa">(50.1021°N, 14.4304°E)</small></span>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-item-icon">🕐</div>
+        <div class="contact-item-text">
+          <strong data-i18n="hours_label">Otevřeno</strong>
+          <span data-i18n="hours_val">Po–Pá 10:00–18:00 · So 11:00–16:00</span>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-item-icon">🍲</div>
+        <div class="contact-item-text">
+          <strong data-i18n="spec_label">Specialita</strong>
+          <span data-i18n="spec_val">Tradiční české polévky · Denní menu</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ MAP ═══ -->
+<section id="map-section">
+  <div class="map-header reveal">
+    <span class="section-tag" data-i18n="map_tag">Kde nás najdete</span>
+    <h2 class="section-title" data-i18n="map_title">Naše lokace</h2>
+    <div class="section-line"></div>
+    <p data-i18n="map_sub">Jsme v srdci Prahy — přijďte nás navštívit!</p>
+  </div>
+  <div class="map-container reveal">
+    <iframe
+      src="[google.com](https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2559.2!2d14.4303661!3d50.1020664!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x470b9518c01f1c35%3A0x34645bb7c12fd662!2sPolévkárna%20U%20babičky!5e0!3m2!1scs!2scz!4v1714000000000!5m2!1scs!2scz)"
+      allowfullscreen="" loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade">
+    </iframe>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <h3>🍲 Polévkárna U babičky</h3>
+      <p data-i18n="footer_desc">Tradiční česká polévkárna v srdci Prahy. Vaříme s láskou každý den od roku 2009. Přijďte se zahřát!</p>
+    </div>
+    <div class="footer-col">
+      <h4 data-i18n="footer_nav">Navigace</h4>
+      <ul>
+        <li><a href="#about"      data-i18n="nav_about">O nás</a></li>
+        <li><a href="#advantages" data-i18n="nav_adv">Výhody</a></li>
+        <li><a href="#menu"       data-i18n="nav_menu">Menu</a></li>
+        <li><a href="#services"   data-i18n="nav_services">Služby</a></li>
+        <li><a href="#map-section" data-i18n="nav_map">Kde jsme</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4 data-i18n="footer_info">Informace</h4>
+      <ul>
+        <li><a href="#menu" data-i18n="footer_menu">Jídelníček</a></li>
+        <li><a href="#services" data-i18n="footer_hours">Otevírací doba</a></li>
+        <li><a href="#map-section" data-i18n="footer_contact">Kontakt</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2024 <span class="footer-gold">Polévkárna U babičky</span> · Praha</span>
+    <span data-i18n="footer_made">Vytvořeno s ❤️ v Praze</span>
+  </div>
+</footer>
+
+<script>
+// ─── TRANSLATIONS ───
+const i18n = {
+  cs: {
+    nav_about:"O nás", nav_adv:"Výhody", nav_menu:"Menu",
+    nav_services:"Služby", nav_map:"Kde jsme",
+    hero_badge:"✦ Tradiční česká kuchyně · Praha ✦",
+    hero_title1:"Polévkárna", hero_title2:"U babičky",
+    hero_sub:"Domácí polévky uvařené s láskou · Receptury předávané po generacích",
+    hero_btn1:"Prohlédnout menu", hero_btn2:"Najít nás",
+    scroll_hint:"Scroll",
+    stat1:"Let tradice", stat2:"Druhů polévek", stat3:"Hodnocení Google",
+    about_tag:"Náš příběh", about_title:"Teplo domova\nv každé lžíci",
+    about_p1:"Jsme malá, útulná polévkárna v srdci Prahy. Vaříme tradiční české polévky podle receptů babiček — svíčkovou, bramboračku, guláš, dršťkovku a mnoho dalšího. Každý den čerstvě, bez kompromisů.",
+    about_p2:"Naším cílem je, aby se každý host cítil jako doma — s teplou polévkou, přátelskou obsluhou a pravou českou pohostinností.",
+    feat1_title:"Čerstvé suroviny", feat1_text:"Denně nakupujeme od lokálních dodavatelů",
+    feat2_title:"Domácí receptury", feat2_text:"Vaříme podle tradičních českých receptů",
+    feat3_title:"S láskou", feat3_text:"Každá polévka je uvařena se srdcem a péčí",
+    adv_tag:"Proč U babičky?", adv_title:"Naše výhody",
+    adv_sub:"Vyberte si nás pro skvělý zážitek, autentickou chuť a výjimečnou atmosféru",
+    adv1_t:"Denně čerstvé polévky", adv1_d:"Každý den vaříme nové polévky od základu — žádné konzervy, žádné polotovary. Jen čerstvé suroviny a tradiční postup.",
+    adv2_t:"Útulná atmosféra", adv2_d:"Navrhli jsme interiér s pocitem domova — teplé světlo, dřevěné stoly a vůně čerstvě uvařené polévky.",
+    adv3_t:"Přijatelné ceny", adv3_d:"Věříme, že dobré jídlo by mělo být dostupné pro každého. Vynikající polévky za férové ceny.",
+    adv4_t:"Centrum Prahy", adv4_d:"Snadno dostupní z celé Prahy — ideální místo na oběd nebo útočiště v chladném počasí.",
+    adv5_t:"Vegetariánské možnosti", adv5_d:"V menu najdete vždy vegetariánské i veganské polévky. Dbáme na každého hosta.",
+    adv6_t:"Rychlá obsluha", adv6_d:"Váš čas je cenný. Horká polévka na stole co nejrychleji — ideální na rychlý oběd.",
+    menu_tag:"Naše nabídka", menu_title:"Menu & Jídelníček",
+    tab_soups:"Polévky", tab_mains:"Přílohy", tab_drinks:"Nápoje", tab_specials:"Denní menu",
+    dish1_n:"Svíčková polévka", dish1_d:"Tradiční hovězí vývar se zeleninou a kousky masa",
+    dish2_n:"Bramboračka", dish2_d:"Hustá bramborová polévka s lesními houbami a majoránkou",
+    dish3_n:"Gulášová polévka", dish3_d:"Pikantní gulášová polévka s hovězím masem a paprikou",
+    dish4_n:"Dršťková", dish4_d:"Tradiční česká polévka z hovězích drštěk s kořením",
+    dish5_n:"Čočková polévka", dish5_d:"Jemná červená čočka s kořínkovou zeleninou a kmínem",
+    dish6_n:"Rajčatová se smetanou", dish6_d:"Krémová rajčatová polévka se smetanou a bazalkou",
+    main1_n:"Chléb s máslem", main1_d:"Čerstvý žitný chléb s domácím máslem",
+    main2_n:"Výběr salátů", main2_d:"Denní čerstvý salát ze sezónní zeleniny",
+    main3_n:"Topinka s česnekem", main3_d:"Zapečená topinka s česnekem a bylinkovým máslem",
+    drink1_n:"Horký čaj", drink1_d:"Výběr bylinkových a ovocných čajů",
+    drink2_n:"Pivo", drink2_d:"České pivo čepované — světlé i tmavé",
+    drink3_n:"Minerální voda", drink3_d:"Šumivá nebo neperlivá — 0,5 l",
+    spec1_n:"Denní menu", spec1_d:"Výběr ze 3 polévek + chléb + nápoj za skvělou cenu!",
+    spec2_n:"Rodinný výběr", spec2_d:"4× polévka dle výběru + 4× chléb — pro skupiny",
+    badge_classic:"Klasika", badge_veg:"Vegetarián", badge_hot:"Oblíbená",
+    badge_trad:"Tradiční", badge_pop:"Populární", badge_daily:"Denně", badge_fam:"Rodina",
+    gal_tag:"Atmosféra", gal_title:"U nás v polévkárně",
+    serv_tag:"Co nabízíme", serv_title:"Naše služby",
+    sv1_t:"Stravování na místě", sv1_d:"Posedět a vychutnat polévku v útulném prostředí",
+    sv2_t:"S sebou", sv2_d:"Polévky v ekologických obalech — na cestu nebo do kanceláře",
+    sv3_t:"Firemní catering", sv3_d:"Přivezeme polévky přímo do vaší firmy",
+    sv4_t:"Akce & Oslavy", sv4_d:"Rezervace soukromých akcí s naší nabídkou",
+    sv5_t:"Vegán & Bez lepku", sv5_d:"Speciální menu pro každé dietní omezení",
+    hours_title:"⏰ Otevírací doba", mon_fri:"Pondělí – Pátek",
+    sat:"Sobota", sun:"Neděle", lunch:"Polední menu", closed:"Zavřeno",
+    contact_title:"📍 Kontakt", addr_label:"Adresa", hours_label:"Otevřeno",
+    hours_val:"Po–Pá 10:00–18:00 · So 11:00–16:00",
+    spec_label:"Specialita", spec_val:"Tradiční české polévky · Denní menu",
+    map_tag:"Kde nás najdete", map_title:"Naše lokace",
+    map_sub:"Jsme v srdci Prahy — přijďte nás navštívit!",
+    footer_desc:"Tradiční česká polévkárna v srdci Prahy. Vaříme s láskou každý den. Přijďte se zahřát!",
+    footer_nav:"Navigace", footer_info:"Informace",
+    footer_menu:"Jídelníček", footer_hours:"Otevírací doba",
+    footer_contact:"Kontakt", footer_made:"Vytvořeno s ❤️ v Praze",
+  },
+  en: {
+    nav_about:"About", nav_adv:"Why Us", nav_menu:"Menu",
+    nav_services:"Services", nav_map:"Find Us",
+    hero_badge:"✦ Traditional Czech Cuisine · Prague ✦",
+    hero_title1:"Soup Kitchen", hero_title2:"U babičky",
+    hero_sub:"Homemade soups cooked with love · Family recipes passed down through generations",
+    hero_btn1:"View Menu", hero_btn2:"Find Us",
+    scroll_hint:"Scroll",
+    stat1:"Years of tradition", stat2:"Soup varieties", stat3:"Google rating",
+    about_tag:"Our Story", about_title:"Warmth of home\nin every spoon",
+    about_p1:"We are a small, cozy soup restaurant in the heart of Prague. We cook traditional Czech soups using grandmothers' recipes — beef broth, potato soup, goulash, tripe soup and much more. Fresh every day, without compromise.",
+    about_p2:"Our goal is for every guest to feel at home — with a warm soup, friendly service and true Czech hospitality.",
+    feat1_title:"Fresh ingredients", feat1_text:"We shop from local suppliers every day",
+    feat2_title:"Home recipes", feat2_text:"We cook according to traditional Czech recipes",
+    feat3_title:"With love", feat3_text:"Every soup is cooked with heart and care",
+    adv_tag:"Why U babičky?", adv_title:"Our advantages",
+    adv_sub:"Choose us for a great experience, authentic taste and exceptional atmosphere",
+    adv1_t:"Daily fresh soups", adv1_d:"Every day we cook new soups from scratch — no cans, no convenience food. Just fresh ingredients and traditional method.",
+    adv2_t:"Cozy atmosphere", adv2_d:"We designed the interior with a home feeling — warm light, wooden tables and the smell of freshly cooked soup welcoming you at the door.",
+    adv3_t:"Affordable prices", adv3_d:"We believe good food should be accessible for everyone. Excellent soups at fair prices without compromising quality.",
+    adv4_t:"Prague city center", adv4_d:"Easily accessible from all over Prague — perfect lunch spot in the center or a refuge in cold weather.",
+    adv5_t:"Vegetarian options", adv5_d:"Our menu always includes vegetarian and vegan soups. We make sure every guest can find something suitable.",
+    adv6_t:"Fast service", adv6_d:"Your time is valuable. Hot soup on the table as fast as possible — ideal for a quick lunch.",
+    menu_tag:"Our Offer", menu_title:"Menu & Food List",
+    tab_soups:"Soups", tab_mains:"Sides", tab_drinks:"Drinks", tab_specials:"Daily Special",
+    dish1_n:"Beef Broth Soup", dish1_d:"Traditional beef broth with vegetables and pieces of meat",
+    dish2_n:"Potato Soup", dish2_d:"Thick potato soup with forest mushrooms and marjoram",
+    dish3_n:"Goulash Soup", dish3_d:"Spicy goulash soup with beef, paprika and potatoes",
+    dish4_n:"Tripe Soup", dish4_d:"Traditional Czech soup from beef tripe with spices",
+    dish5_n:"Lentil Soup", dish5_d:"Smooth red lentil with root vegetables and cumin",
+    dish6_n:"Tomato Cream Soup", dish6_d:"Creamy tomato soup with cream and fresh basil",
+    main1_n:"Bread & Butter", main1_d:"Fresh rye bread with homemade butter",
+    main2_n:"Salad of the Day", main2_d:"Fresh seasonal vegetable salad with homemade dressing",
+    main3_n:"Garlic Toast", main3_d:"Toasted bread rubbed with garlic and herb butter",
+    drink1_n:"Hot Tea", drink1_d:"Selection of herbal and fruit teas",
+    drink2_n:"Czech Beer", drink2_d:"Draught Czech beer — light and dark",
+    drink3_n:"Mineral Water", drink3_d:"Sparkling or still — 0.5 l",
+    spec1_n:"Daily Menu", spec1_d:"Choice of 3 soups + bread + drink at a great price!",
+    spec2_n:"Family Selection", spec2_d:"4× soup of choice + 4× bread — great for groups",
+    badge_classic:"Classic", badge_veg:"Vegetarian", badge_hot:"Favourite",
+    badge_trad:"Traditional", badge_pop:"Popular", badge_daily:"Daily", badge_fam:"Family",
+    gal_tag:"Atmosphere", gal_title:"Inside the Kitchen",
+    serv_tag:"What We Offer", serv_title:"Our Services",
+    sv1_t:"Dine In", sv1_d:"Sit and enjoy soup in our cozy restaurant environment",
+    sv2_t:"Takeaway", sv2_d:"Soups in eco packaging — perfect for travel or office",
+    sv3_t:"Corporate Catering", sv3_d:"We'll deliver soups directly to your company",
+    sv4_t:"Events & Parties", sv4_d:"Private event reservations with our menu",
+    sv5_t:"Vegan & Gluten-Free", sv5_d:"Special menu for all dietary restrictions",
+    hours_title:"⏰ Opening Hours", mon_fri:"Monday – Friday",
+    sat:"Saturday", sun:"Sunday", lunch:"Lunch menu", closed:"Closed",
+    contact_title:"📍 Contact", addr_label:"Address", hours_label:"Open",
+    hours_val:"Mon–Fri 10:00–18:00 · Sat 11:00–16:00",
+    spec_label:"Speciality", spec_val:"Traditional Czech soups · Daily menu",
+    map_tag:"Find Us", map_title:"Our Location",
+    map_sub:"We are in the heart of Prague — come visit us!",
+    footer_desc:"Traditional Czech soup restaurant in the heart of Prague. Cooking with love every day. Come warm up!",
+    footer_nav:"Navigation", footer_info:"Information",
+    footer_menu:"Food Menu", footer_hours:"Opening Hours",
+    footer_contact:"Contact", footer_made:"Made with ❤️ in Prague",
+  },
+  de: {
+    nav_about:"Über uns", nav_adv:"Vorteile", nav_menu:"Speisekarte",
+    nav_services:"Leistungen", nav_map:"Finden Sie uns",
+    hero_badge:"✦ Traditionelle tschechische Küche · Prag ✦",
+    hero_title1:"Suppenstube", hero_title2:"U babičky",
+    hero_sub:"Hausgemachte Suppen mit Liebe gekocht · Familienrezepte über Generationen weitergegeben",
+    hero_btn1:"Speisekarte ansehen", hero_btn2:"Uns finden",
+    scroll_hint:"Scrollen",
+    stat1:"Jahre Tradition", stat2:"Suppensorten", stat3:"Google-Bewertung",
+    about_tag:"Unsere Geschichte", about_title:"Heimatgefühl\nin jedem Löffel",
+    about_p1:"Wir sind ein kleines, gemütliches Suppenrestaurant im Herzen Prags. Wir kochen traditionelle tschechische Suppen nach Omas Rezepten — Rinderbrühe, Kartoffelsuppe, Gulasch, Kuttelsuppe und vieles mehr. Täglich frisch, ohne Kompromisse.",
+    about_p2:"Unser Ziel ist, dass sich jeder Gast wie zu Hause fühlt — mit warmer Suppe, freundlichem Service und echter tschechischer Gastfreundschaft.",
+    feat1_title:"Frische Zutaten", feat1_text:"Wir kaufen täglich bei lokalen Lieferanten ein",
+    feat2_title:"Hausrezepte", feat2_text:"Wir kochen nach traditionellen tschechischen Rezepten",
+    feat3_title:"Mit Liebe", feat3_text:"Jede Suppe wird mit Herz und Sorgfalt gekocht",
+    adv_tag:"Warum U babičky?", adv_title:"Unsere Vorteile",
+    adv_sub:"Wählen Sie uns für ein tolles Erlebnis, authentischen Geschmack und außergewöhnliche Atmosphäre",
+    adv1_t:"Täglich frische Suppen", adv1_d:"Jeden Tag kochen wir neue Suppen von Grund auf — keine Konserven. Nur frische Zutaten und traditionelle Methode.",
+    adv2_t:"Gemütliche Atmosphäre", adv2_d:"Wir haben das Interieur mit Heimatgefühl gestaltet — warmes Licht, Holztische und der Duft frisch gekochter Suppe.",
+    adv3_t:"Erschwingliche Preise", adv3_d:"Wir glauben, gutes Essen sollte für jeden zugänglich sein. Ausgezeichnete Suppen zu fairen Preisen.",
+    adv4_t:"Prager Stadtzentrum", adv4_d:"Von ganz Prag leicht erreichbar — ideal für ein Mittagessen im Zentrum.",
+    adv5_t:"Vegetarische Optionen", adv5_d:"Unser Menü enthält immer vegetarische und vegane Suppen für jeden Gast.",
+    adv6_t:"Schneller Service", adv6_d:"Ihre Zeit ist wertvoll. Heiße Suppe so schnell wie möglich — ideal für ein schnelles Mittagessen.",
+    menu_tag:"Unser Angebot", menu_title:"Speisekarte",
+    tab_soups:"Suppen", tab_mains:"Beilagen", tab_drinks:"Getränke", tab_specials:"Tagesmenü",
+    dish1_n:"Rindfleischbrühe", dish1_d:"Traditionelle Rinderbrühe mit Gemüse und Fleischstücken",
+    dish2_n:"Kartoffelsuppe", dish2_d:"Dicke Kartoffelsuppe mit Waldpilzen und Majoran",
+    dish3_n:"Gulaschsuppe", dish3_d:"Würzige Gulaschsuppe mit Rindfleisch und Paprika",
+    dish4_n:"Kuttelsuppe", dish4_d:"Traditionelle tschechische Suppe aus Rinderkutteln mit Gewürzen",
+    dish5_n:"Linsensuppe", dish5_d:"Sanfte rote Linsen mit Wurzelgemüse und Kümmel",
+    dish6_n:"Tomatencremesuppe", dish6_d:"Cremige Tomatensuppe mit Sahne und frischem Basilikum",
+    main1_n:"Brot mit Butter", main1_d:"Frisches Roggenbrot mit hausgemachter Butter",
+    main2_n:"Salat des Tages", main2_d:"Frischer Saisonsalat mit hausgemachtem Dressing",
+    main3_n:"Knoblauchtoast", main3_d:"Geröstetes Brot mit Knoblauch und Kräuterbutter",
+    drink1_n:"Heißer Tee", drink1_d:"Auswahl an Kräuter- und Früchtetees",
+    drink2_n:"Tschechisches Bier", drink2_d:"Zapfbier — hell und dunkel",
+    drink3_n:"Mineralwasser", drink3_d:"Mit oder ohne Kohlensäure — 0,5 l",
+    spec1_n:"Tagesmenü", spec1_d:"Auswahl aus 3 Suppen + Brot + Getränk zu einem tollen Preis!",
+    spec2_n:"Familienauswahl", spec2_d:"4× Suppe nach Wahl + 4× Brot — ideal für Gruppen",
+    badge_classic:"Klassiker", badge_veg:"Vegetarisch", badge_hot:"Beliebt",
+    badge_trad:"Traditionell", badge_pop:"Populär", badge_daily:"Täglich", badge_fam:"Familie",
+    gal_tag:"Atmosphäre", gal_title:"Bei uns in der Suppenstube",
+    serv_tag:"Was wir anbieten", serv_title:"Unsere Leistungen",
+    sv1_t:"Im Lokal essen", sv1_d:"Sitzen und Suppe in gemütlicher Umgebung genießen",
+    sv2_t:"Zum Mitnehmen", sv2_d:"Suppen in Öko-Verpackung — für unterwegs oder ins Büro",
+    sv3_t:"Firmen-Catering", sv3_d:"Wir liefern Suppen direkt in Ihr Unternehmen",
+    sv4_t:"Veranstaltungen", sv4_d:"Reservierung für private Veranstaltungen mit unserem Menü",
+    sv5_t:"Vegan & Glutenfrei", sv5_d:"Sondermenü für alle Ernährungseinschränkungen",
+    hours_title:"⏰ Öffnungszeiten", mon_fri:"Montag – Freitag",
+    sat:"Samstag", sun:"Sonntag", lunch:"Mittagsmenü", closed:"Geschlossen",
+    contact_title:"📍 Kontakt", addr_label:"Adresse", hours_label:"Geöffnet",
+    hours_val:"Mo–Fr 10:00–18:00 · Sa 11:00–16:00",
+    spec_label:"Spezialität", spec_val:"Traditionelle tschechische Suppen · Tagesmenü",
+    map_tag:"Wo Sie uns finden", map_title:"Unser Standort",
+    map_sub:"Wir sind im Herzen Prags — kommen Sie uns besuchen!",
+    footer_desc:"Traditionelle tschechische Suppenstube im Herzen Prags. Täglich mit Liebe gekocht. Kommen Sie sich aufwärmen!",
+    footer_nav:"Navigation", footer_info:"Informationen",
+    footer_menu:"Speisekarte", footer_hours:"Öffnungszeiten",
+    footer_contact:"Kontakt", footer_made:"Mit ❤️ in Prag erstellt",
+  },
+  ru: {
+    nav_about:"О нас", nav_adv:"Преимущества", nav_menu:"Меню",
+    nav_services:"Услуги", nav_map:"Где мы",
+    hero_badge:"✦ Традиционная чешская кухня · Прага ✦",
+    hero_title1:"Суповая", hero_title2:"У бабушки",
+    hero_sub:"Домашние супы, приготовленные с любовью · Рецепты, передаваемые из поколения в поколение",
+    hero_btn1:"Смотреть меню", hero_btn2:"Найти нас",
+    scroll_hint:"Листать",
+    stat1:"Лет традиций", stat2:"Видов супов", stat3:"Рейтинг Google",
+    about_tag:"Наша история", about_title:"Тепло дома\nв каждой ложке",
+    about_p1:"Мы небольшой, уютный суповой ресторан в сердце Праги. Готовим традиционные чешские супы по бабушкиным рецептам — говяжий бульон, картофельный суп, гуляш, рубцы и многое другое. Каждый день свежее, без компромиссов.",
+    about_p2:"Наша цель — чтобы каждый гость чувствовал себя как дома: с тёплым супом, приветливым обслуживанием и настоящим чешским гостеприимством.",
+    feat1_title:"Свежие ингредиенты", feat1_text:"Ежедневно закупаем у местных поставщиков",
+    feat2_title:"Домашние рецепты", feat2_text:"Готовим по традиционным чешским рецептам",
+    feat3_title:"С любовью", feat3_text:"Каждый суп приготовлен с душой и заботой",
+    adv_tag:"Почему «У бабушки»?", adv_title:"Наши преимущества",
+    adv_sub:"Выбирайте нас для отличного опыта, подлинного вкуса и исключительной атмосферы",
+    adv1_t:"Ежедневно свежие супы", adv1_d:"Каждый день варим новые супы с нуля — никаких консервов. Только свежие ингредиенты и традиционный метод.",
+    adv2_t:"Уютная атмосфера", adv2_d:"Интерьер создан с ощущением дома — тёплый свет, деревянные столы и запах свежеприготовленного супа.",
+    adv3_t:"Доступные цены", adv3_d:"Мы верим, что хорошая еда должна быть доступна каждому. Отличные супы по честным ценам.",
+    adv4_t:"Центр Праги", adv4_d:"Легко добраться со всей Праги — идеальное место для обеда в центре.",
+    adv5_t:"Вегетарианские варианты", adv5_d:"В нашем меню всегда есть вегетарианские и веганские супы для каждого гостя.",
+    adv6_t:"Быстрое обслуживание", adv6_d:"Ваше время ценно. Горячий суп на столе как можно быстрее — идеально для быстрого обеда.",
+    menu_tag:"Наше предложение", menu_title:"Меню & Список блюд",
+    tab_soups:"Супы", tab_mains:"Закуски", tab_drinks:"Напитки", tab_specials:"Дневное меню",
+    dish1_n:"Говяжий бульон", dish1_d:"Традиционный говяжий бульон с овощами и кусочками мяса",
+    dish2_n:"Картофельный суп", dish2_d:"Густой картофельный суп с лесными грибами и майораном",
+    dish3_n:"Суп-гуляш", dish3_d:"Пикантный гуляшовый суп с говядиной и паприкой",
+    dish4_n:"Рубцы (Dršťková)", dish4_d:"Традиционный чешский суп из говяжьих рубцов со специями",
+    dish5_n:"Чечевичный суп", dish5_d:"Нежная красная чечевица с корнеплодами и тмином",
+    dish6_n:"Томатный крем-суп", dish6_d:"Сливочный томатный суп со сметаной и базиликом",
+    main1_n:"Хлеб с маслом", main1_d:"Свежий ржаной хлеб с домашним маслом",
+    main2_n:"Салат дня", main2_d:"Свежий сезонный салат с домашней заправкой",
+    main3_n:"Чесночные гренки", main3_d:"Поджаренный хлеб с чесноком и травяным маслом",
+    drink1_n:"Горячий чай", drink1_d:"Выбор травяных и фруктовых чаёв",
+    drink2_n:"Чешское пиво", drink2_d:"Разливное пиво — светлое и тёмное",
+    drink3_n:"Минеральная вода", drink3_d:"Газированная или негазированная — 0,5 л",
+    spec1_n:"Дневное меню", spec1_d:"Выбор из 3 супов + хлеб + напиток по отличной цене!",
+    spec2_n:"Семейный выбор", spec2_d:"4× суп на выбор + 4× хлеб — для групп",
+    badge_classic:"Классика", badge_veg:"Вегетарианское", badge_hot:"Любимое",
+    badge_trad:"Традиционное", badge_pop:"Популярное", badge_daily:"Ежедневно", badge_fam:"Семья",
+    gal_tag:"Атмосфера", gal_title:"У нас в суповой",
+    serv_tag:"Что мы предлагаем", serv_title:"Наши услуги",
+    sv1_t:"Обед на месте", sv1_d:"Посидеть и насладиться супом в уютной обстановке",
+    sv2_t:"С собой", sv2_d:"Супы в экологичной упаковке — в дорогу или в офис",
+    sv3_t:"Корпоративный кейтеринг", sv3_d:"Привезём супы прямо в вашу компанию",
+    sv4_t:"Мероприятия & Праздники", sv4_d:"Бронирование частных мероприятий с нашим меню",
+    sv5_t:"Веган & Без глютена", sv5_d:"Специальное меню для любых диетических ограничений",
+    hours_title:"⏰ Часы работы", mon_fri:"Понедельник – Пятница",
+    sat:"Суббота", sun:"Воскресенье", lunch:"Обеденное меню", closed:"Закрыто",
+    contact_title:"📍 Контакт", addr_label:"Адрес", hours_label:"Открыто",
+    hours_val:"Пн–Пт 10:00–18:00 · Сб 11:00–16:00",
+    spec_label:"Специальность", spec_val:"Традиционные чешские супы · Дневное меню",
+    map_tag:"Где нас найти", map_title:"Наше местоположение",
+    map_sub:"Мы в сердце Праги — приходите к нам!",
+    footer_desc:"Традиционная чешская суповая в сердце Праги. Готовим с любовью каждый день. Приходите согреться!",
+    footer_nav:"Навигация", footer_info:"Информация",
+    footer_menu:"Меню блюд", footer_hours:"Часы работы",
+    footer_contact:"Контакт", footer_made:"Сделано с ❤️ в Праге",
+  }
+};
+
+let currentLang = 'cs';
+
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.lang-btn[onclick="setLang('${lang}')"]`).classList.add('active');
+  const t = i18n[lang];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (t[k] !== undefined) el.textContent = t[k];
+  });
+}
+
+// ─── LOADER ───
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+  }, 2400);
+});
+
+// ─── NAV SCROLL ───
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ─── MOBILE NAV ───
+function toggleMobile() {
+  const burger = document.getElementById('burger');
+  const nav = document.getElementById('mobileNav');
+  burger.classList.toggle('open');
+  nav.classList.toggle('open');
+}
+function closeMobile() {
+  document.getElementById('burger').classList.remove('open');
+  document.getElementById('mobileNav').classList.remove('open');
+}
+
+// ─── MENU TABS ───
+function switchTab(id) {
+  document.querySelectorAll('.menu-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ─── SCROLL REVEAL ───
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => {
+  revealObserver.observe(el);
+});
+
+// ─── PARTICLES ───
+(function createParticles() {
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 22; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = 4 + Math.random() * 14;
+    p.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random()*100}%;
+      bottom:${Math.random()*20}%;
+      animation-duration:${8 + Math.random()*12}s;
+      animation-delay:${Math.random()*10}s;
+    `;
+    container.appendChild(p);
+  }
+})();
+
+// ─── PARALLAX HERO ───
+window.addEventListener('scroll', () => {
+  const scrolled = window.scrollY;
+  const bg = document.getElementById('heroBg');
+  if (bg && scrolled < window.innerHeight) {
+    bg.style.transform = `translateY(${scrolled * 0.35}px)`;
+  }
+});
+</script>
+</body>
+</html>
 
